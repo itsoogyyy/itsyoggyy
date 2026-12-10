@@ -16,6 +16,7 @@
                         <x-input-field label="Student number" name="student_number" placeholder="2026-001" />
                         <x-input-field label="Full name" name="name" placeholder="Juan Dela Cruz" />
                         <x-input-field label="Email" name="email" type="email" placeholder="student@example.com" />
+                        <x-input-field label="Mobile number" name="phone" type="tel" placeholder="+639171234567" />
                         <x-input-field label="Program" name="program" placeholder="BS Computer Science" />
                         <x-input-field label="Year level" name="year_level" placeholder="1st Year" />
                     </div>

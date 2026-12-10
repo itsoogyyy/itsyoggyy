@@ -11,9 +11,19 @@ class Student extends Model
         'student_number',
         'name',
         'email',
+        'phone',
         'program',
         'year_level',
+        'risk_sms_sent_at',
+        'risk_sms_status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'risk_sms_sent_at' => 'datetime',
+        ];
+    }
 
     public function academicRecords(): HasMany
     {

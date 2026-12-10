@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicRecord;
 use App\Models\Student;
+use App\Services\AcademicRiskAnalyzer;
+use App\Services\StudentRiskSmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AcademicController extends Controller
 {
+    public function __construct(
+        private readonly AcademicRiskAnalyzer $riskAnalyzer,
+        private readonly StudentRiskSmsService $smsService,
+    ) {}
+
     public function index(Request $request): View
     {
         $query = Student::with('academicRecords');
@@ -30,14 +37,16 @@ class AcademicController extends Controller
             'onTrack' => $students->filter(fn (Student $student) => $student->riskLevel() === 'On Track')->count(),
         ];
 
-        $programs = Student::distinct()->orderBy('program')->pluck('program');
+        $riskAnalyses = $students->mapWithKeys(fn (Student $student) => [
+            $student->id => $this->riskAnalyzer->analyze($student),
+        ]);
 
-        return view('academic.index', compact('students', 'counts', 'programs'));
+        return view('products.index', compact('students', 'counts', 'riskAnalyses'));
     }
 
     public function create(): View
     {
-        return view('academic.create');
+        return view('products.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,6 +55,7 @@ class AcademicController extends Controller
             'student_number' => ['required', 'string', 'max:30', 'unique:students,student_number'],
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', 'unique:students,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'program' => ['required', 'string', 'max:100'],
             'year_level' => ['required', 'string', 'max:30'],
             'subject' => ['required', 'string', 'max:100'],
@@ -55,7 +65,7 @@ class AcademicController extends Controller
             'attendance' => ['required', 'numeric', 'between:0,100'],
         ]);
 
-        $student = Student::create($request->only('student_number', 'name', 'email', 'program', 'year_level'));
+        $student = Student::create($request->only('student_number', 'name', 'email', 'phone', 'program', 'year_level'));
 
         AcademicRecord::create([
             'student_id' => $student->id,
@@ -66,14 +76,17 @@ class AcademicController extends Controller
             'attendance' => $studentData['attendance'],
         ]);
 
-        return redirect()->route('students.show', $student)->with('success', 'Student record created.');
+        $this->evaluateAndWarn($student);
+
+        return redirect()->route('students.show', $student)->with('success', 'Student record created and academic risk analyzed.');
     }
 
     public function show(Student $student): View
     {
         $student->load('academicRecords');
+        $riskAnalysis = $this->riskAnalyzer->analyze($student);
 
-        return view('academic.show', compact('student'));
+        return view('products.show', compact('student', 'riskAnalysis'));
     }
 
     public function addRecord(Request $request, Student $student): RedirectResponse
@@ -87,7 +100,22 @@ class AcademicController extends Controller
         ]);
 
         $student->academicRecords()->create($data);
+        $this->evaluateAndWarn($student);
 
-        return redirect()->route('students.show', $student)->with('success', 'Academic record added.');
+        return redirect()->route('students.show', $student)->with('success', 'Academic record added and risk analyzed.');
+    }
+
+    private function evaluateAndWarn(Student $student): void
+    {
+        $analysis = $this->riskAnalyzer->analyze($student);
+
+        if ($analysis['level'] === 'On Track') {
+            $student->update(['risk_sms_status' => 'No warning needed']);
+
+            return;
+        }
+
+        $message = $this->riskAnalyzer->warningMessage($student, $analysis);
+        $this->smsService->sendWarning($student, $message);
     }
 }

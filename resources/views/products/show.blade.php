@@ -13,12 +13,29 @@
     <section class="space-y-6">
         <div class="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div>
-                <a href="{{ route('students.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">← All students</a>
+                <a href="{{ route('students.index') }}" class="text-sm font-semibold text-[#65152b] hover:text-[#7d1d38]">← All students</a>
                 <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $student->name }}</h1>
                 <p class="mt-1 text-sm text-slate-500">{{ $student->student_number }} · {{ $student->program }} · {{ $student->year_level }}</p>
+                @if ($student->phone)
+                    <p class="mt-1 text-sm text-slate-500">Mobile: {{ $student->phone }}</p>
+                @endif
             </div>
-            <span class="inline-flex w-fit rounded-full border px-4 py-2 text-sm font-bold {{ $riskClasses }}">{{ $risk }}</span>
+            <div class="text-right">
+                <span class="inline-flex w-fit rounded-full border px-4 py-2 text-sm font-bold {{ $riskClasses }}">{{ $risk }}</span>
+                <p class="mt-2 text-xs font-semibold text-slate-500">Risk score: {{ number_format($riskAnalysis['score'], 1) }}%</p>
+                <p class="mt-1 text-xs text-slate-500">SMS: {{ $student->risk_sms_status }}</p>
+            </div>
         </div>
+
+        @if ($risk !== 'On Track')
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5">
+                <p class="font-bold text-rose-900">Academic warning</p>
+                <p class="mt-1 text-sm leading-6 text-rose-800">
+                    {{ $risk === 'High Risk' ? 'Immediate academic intervention is recommended.' : 'Continue monitoring this student and provide support.' }}
+                    {{ $riskAnalysis['reasons'] ? implode('; ', $riskAnalysis['reasons']) . '.' : '' }}
+                </p>
+            </div>
+        @endif
 
         <div class="grid gap-4 sm:grid-cols-3">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -79,7 +96,7 @@
                         <x-input-field label="Average (%)" name="general_average" type="number" min="0" max="100" step="0.01" />
                     </div>
                     <x-input-field label="Attendance (%)" name="attendance" type="number" min="0" max="100" step="0.01" />
-                    <x-button class="w-full">Add Record</x-button>
+                    <x-button class="w-full">Analyze &amp; Add Record</x-button>
                 </form>
             </section>
         </div>
