@@ -105,6 +105,26 @@ class AcademicController extends Controller
         return redirect()->route('students.show', $student)->with('success', 'Academic record added and risk analyzed.');
     }
 
+    public function sendWarning(Student $student): RedirectResponse
+    {
+        $analysis = $this->riskAnalyzer->analyze($student);
+
+        if ($analysis['level'] === 'On Track') {
+            return redirect()->route('students.show', $student)
+                ->with('success', 'AI analysis found this student on track. No warning was sent.');
+        }
+
+        $message = $this->riskAnalyzer->warningMessage($student, $analysis);
+        $sent = $this->smsService->sendWarning($student, $message);
+        $status = $student->fresh()->risk_sms_status;
+
+        $successMessage = $sent
+            ? "AI warning processed for {$student->phone}. Status: {$status}."
+            : 'Warning could not be sent. Check the student mobile number and SMS status.';
+
+        return redirect()->route('students.show', $student)->with('success', $successMessage);
+    }
+
     private function evaluateAndWarn(Student $student): void
     {
         $analysis = $this->riskAnalyzer->analyze($student);

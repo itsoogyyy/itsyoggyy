@@ -29,11 +29,20 @@
 
         @if ($risk !== 'On Track')
             <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-                <p class="font-bold text-rose-900">Academic warning</p>
-                <p class="mt-1 text-sm leading-6 text-rose-800">
-                    {{ $risk === 'High Risk' ? 'Immediate academic intervention is recommended.' : 'Continue monitoring this student and provide support.' }}
-                    {{ $riskAnalysis['reasons'] ? implode('; ', $riskAnalysis['reasons']) . '.' : '' }}
-                </p>
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                        <p class="font-bold text-rose-900">AI academic warning</p>
+                        <p class="mt-1 text-sm leading-6 text-rose-800">
+                            {{ $risk === 'High Risk' ? 'Immediate academic intervention is recommended.' : 'Continue monitoring this student and provide support.' }}
+                            {{ $riskAnalysis['reasons'] ? implode('; ', $riskAnalysis['reasons']) . '.' : '' }}
+                        </p>
+                        <p class="mt-2 text-xs font-semibold text-rose-700">Sample message: "SPUP academic warning: {{ $student->name }}, you are {{ $risk }}. Please contact your academic adviser."</p>
+                    </div>
+                    <form action="{{ route('students.warning.send', $student) }}" method="POST" class="shrink-0">
+                        @csrf
+                        <x-button variant="danger">Send SMS Warning</x-button>
+                    </form>
+                </div>
             </div>
         @endif
 

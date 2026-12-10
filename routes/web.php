@@ -10,3 +10,4 @@ Route::get('/students/create', [AcademicController::class, 'create'])->name('stu
 Route::post('/students', [AcademicController::class, 'store'])->name('students.store');
 Route::get('/students/{student}', [AcademicController::class, 'show'])->name('students.show');
 Route::post('/students/{student}/records', [AcademicController::class, 'addRecord'])->name('students.records.store');
+Route::post('/students/{student}/send-warning', [AcademicController::class, 'sendWarning'])->name('students.warning.send');
