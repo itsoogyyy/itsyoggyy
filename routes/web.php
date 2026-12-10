@@ -1,16 +1,12 @@
 <?php
 
-use App\Http\Controllers\ProductController;
+use App\Http\Controllers\AcademicController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('products.index');
-});
+Route::get('/', fn () => redirect()->route('students.index'));
 
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
-Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
-Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
-Route::put('/products/{product}/update', [ProductController::class, 'update'])->name('products.update');
-Route::delete('/products/{product}/delete', [ProductController::class, 'destroy'])->name('products.destroy');
+Route::get('/students', [AcademicController::class, 'index'])->name('students.index');
+Route::get('/students/create', [AcademicController::class, 'create'])->name('students.create');
+Route::post('/students', [AcademicController::class, 'store'])->name('students.store');
+Route::get('/students/{student}', [AcademicController::class, 'show'])->name('students.show');
+Route::post('/students/{student}/records', [AcademicController::class, 'addRecord'])->name('students.records.store');
