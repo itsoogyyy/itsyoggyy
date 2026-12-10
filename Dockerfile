@@ -8,9 +8,12 @@ RUN npm run build
 
 FROM php:8.4-apache
 
-RUN apt-get update && apt-get install -y git unzip libicu-dev libzip-dev libsqlite3-dev \
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -o Acquire::Retries=5 \
+    && apt-get install -y --no-install-recommends ca-certificates git unzip libicu-dev libzip-dev libsqlite3-dev \
     && docker-php-ext-install intl pdo_sqlite sqlite3 zip \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
